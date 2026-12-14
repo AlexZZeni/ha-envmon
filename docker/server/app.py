@@ -59,7 +59,12 @@ def main() -> None:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     reader.start()
     try:
-        serve(create_app(reader, device), host="0.0.0.0", port=int(os.environ.get("PORT", "5000")))
+        # 0.0.0.0 dentro do container; quem limita a exposição é o `ports` do compose.
+        serve(
+            create_app(reader, device),
+            host="0.0.0.0",  # noqa: S104
+            port=int(os.environ.get("PORT", "5000")),
+        )
     finally:
         reader.stop()
         backend.close()

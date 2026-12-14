@@ -102,7 +102,7 @@ class DhtBackend:
         if device is not None:
             try:
                 device.exit()
-            except Exception:  # noqa: BLE001 - só limpeza
+            except Exception:  # noqa: BLE001, S110 - só limpeza
                 pass
 
     def close(self) -> None:
@@ -118,8 +118,9 @@ class FakeBackend:
 
     def read(self, sensor: SensorConfig) -> tuple[float, float]:
         temperature, humidity = self._values.get(sensor.id, (24.0, 55.0))
-        temperature = min(max(temperature + random.uniform(-0.3, 0.3), 15.0), 35.0)
-        humidity = min(max(humidity + random.uniform(-1.0, 1.0), 30.0), 80.0)
+        # random basta: são só valores de mentira, nada criptográfico.
+        temperature = min(max(temperature + random.uniform(-0.3, 0.3), 15.0), 35.0)  # noqa: S311
+        humidity = min(max(humidity + random.uniform(-1.0, 1.0), 30.0), 80.0)  # noqa: S311
         self._values[sensor.id] = (temperature, humidity)
         return temperature, humidity
 

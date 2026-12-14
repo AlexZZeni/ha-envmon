@@ -4,9 +4,17 @@ services:
     image: environmental-monitoring:latest
     container_name: environmental-monitoring
     restart: unless-stopped
-    user: "0:0"
+    # Sem root. O GPIO chega pelo grupo gpio do host, cujo GID varia: confira com
+    # `getent group gpio | cut -d: -f3` e, se não for 997, defina GPIO_GID no .env.
+    # Se a leitura falhar com erro de permissão, troque por `user: "0:0"` para
+    # descartar essa causa.
+    user: "1000:1000"
+    group_add:
+      - "${GPIO_GID:-997}"
+    # Todas as interfaces por padrão: o Home Assistant consulta pela rede. Para
+    # aceitar só o próprio Pi (ex.: só Zabbix local), use BIND_ADDR=127.0.0.1.
     ports:
-      - "5000:5000"
+      - "${BIND_ADDR:-0.0.0.0}:5000:5000"
     # Só o GPIO, sem privileged. Se a leitura falhar com erro de permissão,
     # troque devices + security_opt por `privileged: true` para descartar essa causa.
     devices:
@@ -19,6 +27,13 @@ services:
     security_opt:
       - systempaths=unconfined
       - apparmor=unconfined
+      - no-new-privileges:true
+    # O processo não precisa de nenhuma capability nem de escrever no disco.
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
     environment:
       # Identificador estável do Pi no Home Assistant; mude se tiver mais de um.
       DEVICE_ID: raspberrypi-envmon

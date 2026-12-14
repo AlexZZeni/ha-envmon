@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 from typing import Any
 
 import aiohttp
@@ -27,7 +26,7 @@ class EnvmonClient:
             async with self._session.get(f"{self.base_url}/api/v1/sensors", timeout=_TIMEOUT) as resp:
                 resp.raise_for_status()
                 data = await resp.json()
-        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
+        except (TimeoutError, aiohttp.ClientError, ValueError) as err:
             raise EnvmonError(str(err)) from err
         if not isinstance(data, dict) or "device" not in data or "sensors" not in data:
             raise EnvmonError("Resposta inesperada do servidor")

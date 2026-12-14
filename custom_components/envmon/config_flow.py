@@ -29,9 +29,7 @@ class EnvmonConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
-            client = EnvmonClient(
-                async_get_clientsession(self.hass), user_input[CONF_HOST], user_input[CONF_PORT]
-            )
+            client = EnvmonClient(async_get_clientsession(self.hass), user_input[CONF_HOST], user_input[CONF_PORT])
             try:
                 data = await client.fetch()
             except EnvmonError:

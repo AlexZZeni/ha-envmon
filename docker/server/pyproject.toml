@@ -1,3 +1,11 @@
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+# Python da imagem (Raspberry Pi OS bookworm).
+target-version = "py311"
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "sensors"]

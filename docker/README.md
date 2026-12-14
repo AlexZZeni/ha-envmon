@@ -44,6 +44,14 @@ Configuração por variáveis de ambiente no `compose.yaml`:
 | `SENSOR_BACKEND` | `dht` | `fake` gera valores simulados (desenvolvimento) |
 | `BLINKA_FORCEBOARD` / `BLINKA_FORCECHIP` | | força a placa, se a detecção automática falhar |
 
+O container roda sem root, sem capabilities e com o sistema de arquivos só leitura. Duas variáveis do próprio
+`compose.yaml`, que podem ir num arquivo `docker/.env`:
+
+| Variável | Padrão | |
+|---|---|---|
+| `GPIO_GID` | `997` | GID do grupo `gpio` do Pi, que dá acesso ao GPIO: `getent group gpio \| cut -d: -f3` |
+| `BIND_ADDR` | `0.0.0.0` | interface onde a porta 5000 fica exposta; `127.0.0.1` só aceita o próprio Pi |
+
 ## Migração no Raspberry Pi
 
 1. Instale o Docker, se ainda não tiver:
@@ -65,6 +73,7 @@ Configuração por variáveis de ambiente no `compose.yaml`:
    ```bash
    git clone https://github.com/AlexZZeni/ha-envmon.git ~/projects/ha-envmon
    cd ~/projects/ha-envmon/docker
+   getent group gpio | cut -d: -f3   # se não for 997: echo "GPIO_GID=<gid>" > .env
    docker compose up -d --build
    docker compose logs -f
    curl -s localhost:5000/api/v1/sensors
@@ -104,8 +113,10 @@ Veja o [`README.md`](../README.md) da raiz. A integração substitui a configura
   `compose.yaml` (`systempaths=unconfined` e `apparmor=unconfined`) estão lá (precisa de Docker 20.10+). Para testar:
   `docker run --rm --security-opt systempaths=unconfined --security-opt apparmor=unconfined environmental-monitoring
   cat /proc/device-tree/model` deve mostrar o modelo do Pi.
-- **`consecutive_errors` sobe sempre e `last_error` fala de permissão ou GPIO**: troque `devices` e `security_opt`
-  do `compose.yaml` por `privileged: true`. Se funcionar, o problema é acesso a dispositivo e não o sensor.
+- **`consecutive_errors` sobe sempre e `last_error` fala de permissão ou GPIO**: confira primeiro o `GPIO_GID`
+  (`docker compose exec environmental-monitoring id` deve listar o GID do grupo `gpio`). Depois, para isolar a
+  causa, troque `user: "1000:1000"` por `user: "0:0"` e, se ainda falhar, `devices` e `security_opt` por
+  `privileged: true`. Se funcionar, o problema é acesso a dispositivo e não o sensor.
 - **`Checksum did not validate` ou `A full buffer was not returned` de vez em quando**: é normal no DHT11. As
   tentativas cobrem isso; só é problema se o `status` ficar `stale`.
 
@@ -113,7 +124,7 @@ Veja o [`README.md`](../README.md) da raiz. A integração substitui a configura
 
 ```bash
 cd server
-python -m venv venv && ./venv/bin/pip install -r requirements.txt pytest
+python -m venv venv && ./venv/bin/pip install -r requirements_test.txt
 ./venv/bin/pytest
 SENSOR_BACKEND=fake ./venv/bin/python app.py
 ```
