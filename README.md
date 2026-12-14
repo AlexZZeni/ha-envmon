@@ -34,8 +34,15 @@ Se usava uma configuração `rest:`/`template:` antiga lendo `/sensors` (`pi_dht
 ## Desenvolvimento
 
 ```sh
-python -m venv venv && ./venv/bin/pip install pytest-homeassistant-custom-component
+python -m venv venv && ./venv/bin/pip install -r requirements_test.txt -r requirements_lint.txt
 ./venv/bin/pytest
+./venv/bin/ruff check . && ./venv/bin/ruff format --check .
 ```
+
+O `requirements_test.txt` fixa a versão do Home Assistant usada nos testes (e, com ela, o Python: hoje 3.14).
+
+O CI (`.github/workflows/ci.yml`) roda em todo PR e push no `main`, e uma vez por semana: ruff, os testes das duas
+partes, `pip-audit` nas dependências do servidor, hassfest e a validação do HACS. O Dependabot abre PRs para
+actions, dependências Python e a imagem base.
 
 Os testes do servidor ficam em `docker/server/` (ver [`docker/README.md`](docker/README.md#desenvolvimento)).

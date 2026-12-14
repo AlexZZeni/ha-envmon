@@ -1,11 +1,12 @@
 from pathlib import Path
 
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.envmon.const import DOMAIN
 
@@ -33,7 +34,9 @@ async def test_config_flow_cannot_connect(hass: HomeAssistant, aioclient_mock):
 async def test_setup(hass: HomeAssistant, aioclient_mock):
     aioclient_mock.get(URL, text=FIXTURE, headers={"Content-Type": "application/json"})
     entry = MockConfigEntry(
-        domain=DOMAIN, title="Raspberry Pi", unique_id="raspberrypi-envmon",
+        domain=DOMAIN,
+        title="Raspberry Pi",
+        unique_id="raspberrypi-envmon",
         data={CONF_HOST: HOST, CONF_PORT: PORT},
     )
     entry.add_to_hass(hass)

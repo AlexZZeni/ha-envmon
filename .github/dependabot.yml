@@ -1,0 +1,33 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Ferramentas de teste e lint da integração (requirements_test.txt, requirements_lint.txt).
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      dev:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: /docker/server
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /docker/server
+    schedule:
+      interval: weekly
+    ignore:
+      # Python 3.11 é proposital (piwheels / Raspberry Pi OS bookworm): só o digest
+      # e os patches da 3.11 são atualizados.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

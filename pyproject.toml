@@ -2,3 +2,21 @@
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+# A integração segue o Python do Home Assistant; o servidor sobrescreve em docker/server.
+target-version = "py312"
+
+[tool.ruff.lint]
+# S = regras de segurança do Bandit.
+select = ["E", "F", "W", "I", "B", "UP", "BLE", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+combine-as-imports = true
+known-first-party = ["homeassistant"]
+known-local-folder = ["custom_components"]
