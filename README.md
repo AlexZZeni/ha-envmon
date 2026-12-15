@@ -46,3 +46,13 @@ partes, `pip-audit` nas dependências do servidor, hassfest e a validação do H
 actions, dependências Python e a imagem base.
 
 Os testes do servidor ficam em `docker/server/` (ver [`docker/README.md`](docker/README.md#desenvolvimento)).
+
+### Como lançar uma versão
+
+1. Em um PR, suba o `version` em [manifest.json](custom_components/envmon/manifest.json).
+2. Faça o merge no `main`.
+
+Com os checks verdes (menos o `pip-audit`, que não bloqueia), o job **Release** do CI cria a tag `vX.Y.Z` e a release
+no GitHub, com as notas geradas a partir dos PRs. Se a versão já tiver release, ele não faz nada.
+
+O `__version__` do servidor (`docker/server/app.py`) é independente e não gera release.
