@@ -1,0 +1,9 @@
+# Categorias das notas geradas automaticamente pelo job de release (ci.yml).
+changelog:
+  categories:
+    - title: Mudanças
+      labels: ["*"]
+      exclude:
+        labels: [dependencies]
+    - title: Dependências
+      labels: [dependencies]
