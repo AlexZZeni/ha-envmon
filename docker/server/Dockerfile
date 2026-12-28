@@ -3,7 +3,7 @@
 # Python 3.11 é a versão do Raspberry Pi OS bookworm: o piwheels tem wheels ARM
 # prontas para ela, o que evita compilar tudo no Pi 3.
 # Fixada por digest (índice multi-arch); o Dependabot atualiza o digest.
-FROM python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1 AS base
+FROM python:3.11-slim-bookworm@sha256:239247b4474bd06f64928957080b8b3f0e6b889288c1d1c9cbe77ad489628254 AS base
 
 FROM base AS build
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
